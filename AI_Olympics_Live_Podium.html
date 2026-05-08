@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Olympics — Live Podium</title>
+<style>
+
+/* ═══════════════════════════════════════════
+   EDIT YOUR TEAM NAMES AND COLOURS HERE
+   ═══════════════════════════════════════════ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #A32D2D;
+  min-height: 100vh;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── Header ─────────────────────────────── */
+.header {
+  text-align: center;
+  margin-bottom: 20px;
+  width: 100%;
+  max-width: 640px;
+}
+
+.rings {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.ring {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3.5px solid;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.subtitle {
+  font-size: 10px;
+  color: rgba(255,255,255,0.55);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255,80,80,0.2);
+  border: 1px solid rgba(255,80,80,0.4);
+  color: #ff9999;
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-top: 7px;
+  letter-spacing: 1px;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  background: #ff4444;
+  border-radius: 50%;
+  animation: blink 1.5s infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+@keyframes spin  { to{transform:rotate(360deg)} }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── Main wrapper ───────────────────────── */
+.main {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Podium ─────────────────────────────── */
+.podium-section {
+  background: rgba(0,0,0,0.15);
+  border-radius: 12px;
+  padding: 16px 16px 0;
+}
+
+.section-label {
+  font-size: 9px;
+  color: rgba(255,255,255,0.45);
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  height: 210px;
+}
+
+.spot {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: fadeIn 0.5s ease forwards;
+  max-width: 180px;
+}
+
+/* Avatar */
+.av {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  border: 2.5px solid;
+  margin-bottom: 5px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.av-medal {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.spot-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 110px;
+  margin-bottom: 2px;
+}
+
+.spot-country {
+  font-size: 9px;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 3px;
+  text-align: center;
+}
+
+.spot-pts {
+  font-size: 11px;
+  color: rgba(255,255,255,0.65);
+  margin-bottom: 6px;
+}
+
+/* Podium blocks */
+.block {
+  width: 100%;
+  border-radius: 6px 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 8px;
+  gap: 2px;
+}
+
+.block-num {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.block-lbl {
+  font-size: 8px;
+  letter-spacing: 1px;
+  opacity: 0.75;
+  text-transform: uppercase;
+}
+
+/* Gold */
+.gold .av   { background: rgba(255,215,0,0.15); border-color: #FFD700; color: #FFD700; }
+.gold .block { background: linear-gradient(180deg, #FFD700, #e0a000); height: 110px; }
+.gold .block-num { color: #501313; }
+.gold .block-lbl { color: #7a4000; }
+.gold .spot-pts  { color: #FFD700; font-weight: 700; }
+
+/* Silver */
+.silver .av   { background: rgba(200,200,200,0.12); border-color: #C8C8C8; color: #C8C8C8; }
+.silver .block { background: linear-gradient(180deg, #D8D8D8, #aaaaaa); height: 78px; }
+.silver .block-num { color: #333; }
+.silver .block-lbl { color: #555; }
+
+/* Bronze */
+.bronze .av   { background: rgba(205,127,50,0.15); border-color: #CD7F32; color: #CD7F32; }
+.bronze .block { background: linear-gradient(180deg, #CD7F32, #9a5a18); height: 56px; }
+.bronze .block-num { color: #fff; }
+.bronze .block-lbl { color: rgba(255,255,255,0.7); }
+
+/* ── Stat cards ─────────────────────────── */
+.stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.stat-card {
+  background: rgba(0,0,0,0.15);
+  border-radius: 10px;
+  padding: 12px 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+.stat-card.leader::before { background: linear-gradient(90deg,#FFD700,#FFA500); }
+.stat-card.country::before { background: linear-gradient(90deg,#4A90D9,#7B68EE); }
+
+.stat-icon { font-size: 20px; margin-bottom: 5px; }
+.stat-label {
+  font-size: 9px;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.stat-val {
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stat-sub {
+  font-size: 10px;
+  color: rgba(255,255,255,0.45);
+  margin-top: 2px;
+}
+
+/* ── Country leaderboard ────────────────── */
+.board-section {
+  background: rgba(0,0,0,0.15);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.board-header {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 0.5px solid rgba(255,255,255,0.1);
+}
+
+.board-title {
+  font-size: 9px;
+  color: rgba(255,255,255,0.45);
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  flex: 1;
+}
+
+.board-count {
+  font-size: 9px;
+  color: rgba(255,255,255,0.3);
+}
+
+.board-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-bottom: 0.5px solid rgba(255,255,255,0.06);
+  animation: fadeIn 0.4s ease forwards;
+}
+
+.board-row:last-child { border-bottom: none; }
+.board-row.first      { background: rgba(255,215,0,0.07); }
+
+.b-rank {
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.25);
+  width: 18px;
+  flex-shrink: 0;
+}
+.board-row.first .b-rank { color: #FFD700; }
+
+.b-flag  { font-size: 18px; flex-shrink: 0; line-height: 1; }
+.b-info  { flex: 1; min-width: 0; }
+.b-name  { font-size: 12px; font-weight: 500; color: #fff; }
+.b-members { font-size: 9px; color: rgba(255,255,255,0.35); }
+
+.b-bar-wrap {
+  flex: 1;
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  max-width: 64px;
+  overflow: hidden;
+}
+.b-bar {
+  height: 100%;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.3);
+  transition: width 0.8s ease;
+}
+.board-row.first .b-bar { background: #FFD700; }
+
+.b-pts {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.75);
+  min-width: 44px;
+  text-align: right;
+}
+.board-row.first .b-pts { color: #FFD700; }
+
+/* ── Loading / Error ────────────────────── */
+.loading-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  gap: 10px;
+}
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid rgba(255,255,255,0.15);
+  border-top-color: #FFD700;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.loading-txt { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+.error-box {
+  background: rgba(255,60,60,0.15);
+  border: 1px solid rgba(255,60,60,0.3);
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 11px;
+  color: #ff9999;
+  line-height: 1.7;
+}
+.error-box strong { display: block; font-size: 13px; margin-bottom: 6px; }
+
+/* ── Footer ─────────────────────────────── */
+.footer {
+  font-size: 10px;
+  color: rgba(255,255,255,0.25);
+  text-align: center;
+  margin-top: 10px;
+  padding-bottom: 4px;
+}
+
+</style>
+</head>
+<body>
+
+<!-- ╔══════════════════════════════════════════════════╗
+     ║           CONFIGURATION — EDIT THIS SECTION      ║
+     ║  Only change values inside the CONFIG object     ║
+     ╚══════════════════════════════════════════════════╝ -->
+<script>
+const CONFIG = {
+
+  // ── 1. Your SharePoint site URL ──────────────────────────────────────────
+  //    Copy from your browser address bar when on the SharePoint site
+  //    No trailing slash. Example:
+  //    "https://contoso.sharepoint.com/sites/AIolympics2025"
+  SITE_URL: "https://YOUR-COMPANY.sharepoint.com/sites/YOUR-SITE-NAME",
+
+  // ── 2. Your list names (must match SharePoint EXACTLY, case-sensitive) ───
+  PARTICIPANTS_LIST: "OlympicsParticipants",
+  COUNTRIES_LIST:    "OlympicsCountries",
+
+  // ── 3. Emoji flags — key must match CountryName column in SharePoint ─────
+  FLAGS: {
+    "Team Prometheus": "🔥",
+    "Team Atlas":      "⚡",
+    "Team Poseidon":   "🌊",
+    "Team Leonidas":   "🦁",
+    "Team Artemis":    "🌙",
+    "Team Ares":       "⚔️"
+  },
+
+  // ── 4. How often to auto-refresh (milliseconds) ──────────────────────────
+  //    120000 = every 2 minutes (recommended)
+  //    60000  = every 1 minute
+  //    300000 = every 5 minutes
+  REFRESH_MS: 120000
+};
+</script>
+
+<!-- ── Page markup ─────────────────────────────────────────────── -->
+
+<div class="header">
+  <div class="rings">
+    <div class="ring" style="border-color:#4A90D9"></div>
+    <div class="ring" style="border-color:#FFD700;margin-top:10px"></div>
+    <div class="ring" style="border-color:#7ED321"></div>
+    <div class="ring" style="border-color:rgba(255,255,255,0.5);margin-top:10px"></div>
+    <div class="ring" style="border-color:#F09595"></div>
+  </div>
+  <div class="title">AI Olympics 2025</div>
+  <div class="subtitle">Live Standings</div>
+  <div class="live-badge">
+    <div class="live-dot"></div>
+    <span id="live-label">Connecting...</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Stat cards -->
+  <div class="stat-row">
+    <div class="stat-card leader">
+      <div class="stat-icon">🥇</div>
+      <div class="stat-label">Leading Athlete</div>
+      <div class="stat-val" id="lead-name">—</div>
+      <div class="stat-sub" id="lead-sub"></div>
+    </div>
+    <div class="stat-card country">
+      <div class="stat-icon">🏆</div>
+      <div class="stat-label">Leading Country</div>
+      <div class="stat-val" id="lead-country">—</div>
+      <div class="stat-sub" id="lead-country-sub"></div>
+    </div>
+  </div>
+
+  <!-- Podium -->
+  <div class="podium-section">
+    <div class="section-label">The Podium</div>
+    <div class="podium" id="podium">
+      <div class="loading-wrap">
+        <div class="spinner"></div>
+        <div class="loading-txt">Loading podium...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Country leaderboard -->
+  <div class="board-section">
+    <div class="board-header">
+      <span class="board-title">Country Leaderboard</span>
+      <span class="board-count" id="board-count"></span>
+    </div>
+    <div id="board">
+      <div class="loading-wrap">
+        <div class="spinner"></div>
+        <div class="loading-txt">Loading leaderboard...</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer" id="footer">Auto-refreshes every 2 minutes</div>
+
+<!-- ── All logic ───────────────────────────────────────────────── -->
+<script>
+
+// ── Utilities ─────────────────────────────────────────────────────────────────
+
+function initials(name) {
+  if (!name) return "?";
+  const p = name.trim().split(/\s+/);
+  return p.length >= 2
+    ? (p[0][0] + p[p.length - 1][0]).toUpperCase()
+    : name.slice(0, 2).toUpperCase();
+}
+
+function fmt(n) {
+  return Number(n || 0).toLocaleString();
+}
+
+function flag(name) {
+  return CONFIG.FLAGS[name] || "🏳️";
+}
+
+function now() {
+  return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+// ── SharePoint REST fetch ──────────────────────────────────────────────────────
+
+async function fetchList(list, select, orderby, top) {
+  const url =
+    `${CONFIG.SITE_URL}/_api/web/lists/getbytitle('${encodeURIComponent(list)}')/items` +
+    `?$select=${encodeURIComponent(select)}` +
+    `&$orderby=${encodeURIComponent(orderby)}` +
+    `&$top=${top}`;
+
+  const res = await fetch(url, {
+    headers: { "Accept": "application/json;odata=verbose" },
+    credentials: "include"   // uses the visitor's existing SharePoint login — no extra sign-in needed
+  });
+
+  if (!res.ok) {
+    throw new Error(
+      `List "${list}" returned HTTP ${res.status}.\n` +
+      `Check that SITE_URL is correct and the list exists.`
+    );
+  }
+
+  const json = await res.json();
+  return json.d.results;
+}
+
+// ── Render: stat cards ────────────────────────────────────────────────────────
+
+function renderStats(athletes, countries) {
+  const a = athletes[0];
+  const c = countries[0];
+
+  if (a) {
+    document.getElementById("lead-name").textContent  = a.Name || a.Title || "—";
+    document.getElementById("lead-sub").textContent   =
+      `${a.Country || ""} · ${fmt(a.TotalPoints)} pts`;
+  }
+
+  if (c) {
+    document.getElementById("lead-country").textContent     = c.CountryName || c.Title || "—";
+    document.getElementById("lead-country-sub").textContent = `${fmt(c.TotalPoints)} pts total`;
+  }
+}
+
+// ── Render: podium ────────────────────────────────────────────────────────────
+
+function renderPodium(athletes) {
+  const top3 = athletes.slice(0, 3);
+  while (top3.length < 3) top3.push(null);
+
+  // Visual order: silver LEFT, gold CENTRE, bronze RIGHT
+  const display = [
+    { data: top3[1], cls: "silver", num: "2", lbl: "2nd", medal: "🥈" },
+    { data: top3[0], cls: "gold",   num: "1", lbl: "1st", medal: "🥇" },
+    { data: top3[2], cls: "bronze", num: "3", lbl: "3rd", medal: "🥉" },
+  ];
+
+  const html = display.map(({ data: p, cls, num, lbl, medal }) => {
+    if (!p) {
+      return `
+        <div class="spot ${cls}" style="opacity:0.35">
+          <div class="av" style="border-color:rgba(255,255,255,0.2);color:rgba(255,255,255,0.3)">—</div>
+          <div class="spot-name" style="color:rgba(255,255,255,0.3)">—</div>
+          <div class="spot-pts"></div>
+          <div class="block">
+            <div class="block-num">${num}</div>
+            <div class="block-lbl">${lbl}</div>
+          </div>
+        </div>`;
+    }
+
+    const name    = p.Name || p.Title || "Unknown";
+    const country = p.Country || "";
+    const pts     = p.TotalPoints || 0;
+    const init    = initials(name);
+    const first   = name.split(" ")[0];
+
+    return `
+      <div class="spot ${cls}">
+        <div class="av">
+          ${init}
+          <span class="av-medal">${medal}</span>
+        </div>
+        <div class="spot-name">${first}</div>
+        <div class="spot-country">${country}</div>
+        <div class="spot-pts">${fmt(pts)} pts</div>
+        <div class="block">
+          <div class="block-num">${num}</div>
+          <div class="block-lbl">${lbl}</div>
+        </div>
+      </div>`;
+  });
+
+  document.getElementById("podium").innerHTML = html.join("");
+}
+
+// ── Render: country leaderboard ───────────────────────────────────────────────
+
+function renderBoard(countries) {
+  if (!countries.length) {
+    document.getElementById("board").innerHTML =
+      `<div class="loading-wrap"><div class="loading-txt">No countries found in OlympicsCountries list.</div></div>`;
+    return;
+  }
+
+  const maxPts = Math.max(...countries.map(c => c.TotalPoints || 0), 1);
+
+  document.getElementById("board-count").textContent =
+    `${countries.length} team${countries.length !== 1 ? "s" : ""}`;
+
+  const rows = countries.map((c, i) => {
+    const name = c.CountryName || c.Title || "Unknown";
+    const pts  = c.TotalPoints || 0;
+    const pct  = Math.round((pts / maxPts) * 100);
+    const mem  = c.MemberCount ? `${c.MemberCount} athletes` : "";
+    const top  = i === 0;
+
+    return `
+      <div class="board-row ${top ? "first" : ""}">
+        <div class="b-rank">${i + 1}</div>
+        <div class="b-flag">${flag(name)}</div>
+        <div class="b-info">
+          <div class="b-name">${name}</div>
+          ${mem ? `<div class="b-members">${mem}</div>` : ""}
+        </div>
+        <div class="b-bar-wrap">
+          <div class="b-bar" style="width:${pct}%"></div>
+        </div>
+        <div class="b-pts">${fmt(pts)}</div>
+      </div>`;
+  });
+
+  document.getElementById("board").innerHTML = rows.join("");
+}
+
+// ── Error state ───────────────────────────────────────────────────────────────
+
+function showError(msg) {
+  const errHtml = `
+    <div class="error-box">
+      <strong>⚠️ Could not load live scores</strong>
+      ${msg.replace(/\n/g, "<br>")}
+      <br><br>
+      <strong>Things to check:</strong><br>
+      1. Update SITE_URL in the CONFIG block to your SharePoint URL.<br>
+      2. List names must match exactly — check capitalisation.<br>
+      3. This file must be hosted online (GitHub Pages) — not on your computer.<br>
+      4. The page visitor must be logged into SharePoint in the same browser.
+    </div>`;
+
+  document.getElementById("podium").innerHTML = errHtml;
+  document.getElementById("board").innerHTML  = "";
+  document.getElementById("live-label").textContent = "Error — check config";
+  document.getElementById("footer").textContent =
+    "Could not connect — will retry in 2 minutes";
+}
+
+// ── Main load function ────────────────────────────────────────────────────────
+
+let loadCount = 0;
+
+async function load() {
+  loadCount++;
+
+  try {
+    // Fetch both lists in parallel for speed
+    const [athletes, countries] = await Promise.all([
+      fetchList(
+        CONFIG.PARTICIPANTS_LIST,
+        "Title,Name,Country,TotalPoints",
+        "TotalPoints desc",
+        100
+      ),
+      fetchList(
+        CONFIG.COUNTRIES_LIST,
+        "Title,CountryName,TotalPoints,MemberCount",
+        "TotalPoints desc",
+        20
+      )
+    ]);
+
+    // SharePoint sometimes uses Title instead of Name/CountryName
+    athletes.forEach(a => { if (!a.Name)        a.Name        = a.Title; });
+    countries.forEach(c => { if (!c.CountryName) c.CountryName = c.Title; });
+
+    renderStats(athletes, countries);
+    renderPodium(athletes);
+    renderBoard(countries);
+
+    document.getElementById("live-label").textContent =
+      `Live · Updated ${now()}`;
+    document.getElementById("footer").textContent =
+      `Last updated ${now()} · Auto-refreshes every 2 min · Load #${loadCount}`;
+
+  } catch (err) {
+    console.error("[AI Olympics] Load error:", err);
+    showError(err.message || "Unknown error");
+  }
+}
+
+// ── Kick off ──────────────────────────────────────────────────────────────────
+
+// Initial load
+load();
+
+// Auto-refresh on interval
+setInterval(load, CONFIG.REFRESH_MS);
+
+</script>
+</body>
+</html>
